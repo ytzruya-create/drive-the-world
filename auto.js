@@ -1,0 +1,24 @@
+// ---------- junctions: the car stops, the driver chooses; parking bays ----------
+let JN=null,JD=null,JT=0,autoG=0,PKB=[],PKG=null,NSG=[];const PKD=new Set();
+function nextJ(g,n,x,y,L){let s=0;for(let k=0;k<70&&s<L;k++){const p=prj(g,x,y),rest=n[0]*g.u[0]+n[1]*g.u[1]>0?g.l-p.t:p.t,o={};if(rest>2.5)o.s=1;const E=exits(x,y,g).filter(e=>!e.g.s).map(e=>({...e,a:AN(n,e.n)})).filter(e=>Math.abs(e.a)<150);for(const e of E)o[e.a<-32?'l':e.a>32?'r':'s']=1;if(Object.keys(o).length>1&&s>1)return{s,x,y,o};
+  const m=Math.min(rest,2,L-s+.01);if(m<.05||rest-m<.05){x+=n[0]*rest;y+=n[1]*rest;s+=rest;const e=exits(x,y,g).map(e=>({...e,a:AN(n,e.n)})).filter(e=>Math.abs(e.a)<140);const O2={};for(const q of e)if(!q.g.s)O2[q.a<-32?'l':q.a>32?'r':'s']=1;if(Object.keys(O2).length>1&&s>1)return{s,x,y,o:O2};e.sort((a,b)=>Math.abs(a.a-2)-Math.abs(b.a-2)+(a.g.s?25:0)-(b.g.s?25:0));if(!e[0])return null;g=e[0].g;n=e[0].n}else{x+=n[0]*m;y+=n[1]*m;s+=m}}return null}
+function junction(m,c,dt){if(PO.lv||go){if(PO.lv)JN=null;return}if(JD&&Math.hypot(...loc(JD,pos))>16)JD=JD.far?null:(JD.p=JD.p||0,JD);
+ if(JN)JN.s-=Math.max(0,v)*dt;if((JT-=dt)<0){JT=.15;const j=nextJ(m.g,m.n,m.x,m.y,46);if(!j){if(JN&&!JN.c&&JN.s<9);else JN=null}else{const q=off(O,j.x,j.y),dn=JD&&Math.hypot(...loc(q,JD))<15;if(dn){if(JN&&JN.c)JN=null}else if(JN&&Math.hypot(...loc(q,JN.q))<15){JN.s=j.s;if(!JN.c)JN.o=j.o;JN.q=q}else JN={s:j.s,o:j.o,q,c:null}}}
+ if(JN&&!JN.c){if(JN.s<3.5){JD=JN.q;JN=null}else cap=Math.min(cap,Math.sqrt(9*Math.max(0,JN.s-10)))}}
+const jhold=()=>JN&&!JN.c&&JN.s<11.5&&assist&&!turbo&&!PO.lv;
+function jpick(k){if(!JN||JN.c||!JN.o[k])return;JN.c=k;JD=JN.q;if(k!=='s'){wish={s:k==='r'?1:-1,t:-1e4,j:1};go=null}else wish=null;if(Math.abs(v)<2)autoG=1.7;JN=null}
+let jk='';function jui(){const j=JN&&JN.s<34&&assist&&!turbo&&!PO.lv&&!PKG?JN:null,k=j?Object.keys(j.o).sort().join(''):'';if(k!==jk){jk=k;$('jn').hidden=!j;if(j)for(const b of $('jn').querySelectorAll('button'))b.hidden=!j.o[b.dataset.j]}
+ let p=null;if(!PKG&&!PO.lv&&O&&v<13&&free){const c=loc(pos,O),a=hd*Math.PI/180,D=[Math.sin(a),Math.cos(a)];for(const b of PKB){const x=b.x-c[0],y=b.y-c[1],f=x*D[0]+y*D[1],r=x*D[1]-y*D[0];if(f>4.5&&f<20&&r>.3&&r<6&&Math.cos(b.a)*D[0]+Math.sin(b.a)*D[1]>.9){p=b;break}}}NPK=p;const e=$('act'),h=!p||!!j&&j.s<14;if(e.hidden!==h)e.hidden=h}
+let NPK=null;function park(){const b=NPK;if(!b||PKG)return;const c=loc(pos,O),a=hd*Math.PI/180;PKG={t:0,T:Math.max(1.7,Math.hypot(b.x-c[0],b.y-c[1])/4.6),p0:[...pos],d0:[Math.sin(a),Math.cos(a)],p1:off(O,b.x,b.y),d1:[Math.cos(b.a),Math.sin(b.a)],k:b.k};JN=null;wish=go=null}
+function parkStep(dt){const P=PKG;if(P.in){v=0;if((K.g||K.KeyW||K.ArrowUp)&&(P.w+=dt)>.15){PKG=null;JD=null}return true}P.t=Math.min(1,P.t+dt/P.T);const t=P.t*(2-P.t),q=loc(P.p1,P.p0),L=Math.hypot(...q)*.42,B=u=>{const w=1-u,a=3*w*w*u,b=3*w*u*u,d=u*u*u;return[0,1].map(i=>a*P.d0[i]*L+b*(q[i]-P.d1[i]*L)+d*q[i])},x=B(t),y=B(Math.min(1,t+.02)),z=B(Math.max(0,t-.02));pos=off(P.p0,...x);if(t<.985)hd=Math.atan2(y[0]-z[0],y[1]-z[1])*180/Math.PI;v=Math.max(.1,(1-P.t)*5);if(P.t>=1){v=0;P.in=1;P.w=0;hd=Math.atan2(P.d1[0],P.d1[1])*180/Math.PI;if(!PKD.has(P.k)){PKD.add(P.k);PO.m+=20;psave();phud();say('חנית מצוין! +₪20. גז כדי לצאת',2600)}else say('חנית. גז כדי לצאת',1800)}return true}
+$('act').onclick=park;for(const b of $('jn').querySelectorAll('button'))b.onpointerdown=e=>{e.preventDefault();jpick(b.dataset.j)};
+addEventListener('keydown',e=>{if(walking&&e.code==='KeyP'&&!typing())park()});
+function bays(L,pq){const w=[.93,.93,.90],bl=rgb('#1b55b5');for(const b of L){const D=[Math.cos(b.a),Math.sin(b.a)],W=(s,t)=>[b.x+D[0]*s-D[1]*t,b.y+D[1]*s+D[0]*t],R=(s,t,a,h,k)=>pq([W(s-a,t-h),W(s+a,t-h),W(s+a,t+h),W(s-a,t+h)],k,0);R(0,1.02,2.75,.05,w);R(-2.75,.05,.05,1.0,w);R(2.75,.05,.05,1.0,w);R(-.2,0,.80,.62,bl);R(-.2,.24,.56,.07,w);R(.28,-.02,.08,.32,w);R(-.10,-.02,.08,.32,w);R(.09,-.29,.27,.07,w)}}
+// ---------- rebuilding the street in small slices, so that driving never freezes ----------
+let YT=0,JOB=null,AGAIN=0,LATE=[];const HAS=[HA,new Float32Array(HN*HN)];
+const gst=()=>[O,SG,WL,GR,BP,IS,PV,HA,PX,NMS,PKB,NSG],sst=a=>{[O,SG,WL,GR,BP,IS,PV,HA,PX,NMS,PKB,NSG]=a};
+const late=f=>LATE.push(f),commit=()=>{const L=LATE;LATE=[];for(const f of L)f()};
+function build(){JOB=null;LATE=[];const g=buildG();YT=1e15;let r;do r=g.next();while(!r.done);return r.value}
+function rebuild(){if(JOB){AGAIN=1;return}LATE=[];JOB={g:buildG(),s:gst()}}
+function slice(ms){if(!JOB)return;const J=JOB,live=gst();sst(J.s);const end=performance.now()+ms;let r;try{do{YT=performance.now()+3;r=J.g.next()}while(!r.done&&performance.now()<end)}catch(e){console.warn('build',e);sst(live);JOB=null;LATE=[];return}
+ if(r.done){JOB=null;if(!r.value){sst(live);return}if(AGAIN){AGAIN=0;setTimeout(()=>{if(free)rebuild()},1500)}}else{J.s=gst();sst(live)}}
