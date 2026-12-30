@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="נוסעים בארץ"><meta name="theme-color" content="#0a0c11">
 <title>נוסעים בארץ</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?15">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?16">
 </head><body>
 <div id="map" dir="ltr"></div>
 <main id="menu">
@@ -13,7 +13,7 @@
 <nav id="regs" role="tablist" aria-label="אזורים"></nav>
 <section id="sheet"><div id="where_"><small id="tr"></small><strong id="tn"></strong></div>
 <div id="ops"><button data-o="tod"><small>שעה</small><b></b></button><button data-o="rain"><small>מזג אוויר</small><b></b></button><button data-o="pc"><small>צבע</small><b></b></button></div>
-<button id="go">יאללה, נוסעים</button><p id="cr0">© OpenStreetMap · OpenMapTiles · OpenFreeMap · Terrain: Mapzen<br>דגם הרכב: Car Concept, © 2024 Darmstadt Graphics Group (Eric Chadwick), CC BY 4.0, עם שינויים<br>אנשים: VALID Avatar Library (MIT) · שמיים: Poly Haven</p></section>
+<button id="go">יאללה, נוסעים</button><p id="lite" hidden></p><p id="cr0">© OpenStreetMap · OpenMapTiles · OpenFreeMap · Terrain: Mapzen<br>דגם הרכב: Car Concept, © 2024 Darmstadt Graphics Group (Eric Chadwick), CC BY 4.0, עם שינויים<br>אנשים: VALID Avatar Library (MIT) · שמיים: Poly Haven</p></section>
 </main>
 <div id="drive"><canvas id="gl"></canvas>
 <svg id="car" viewBox="0 0 1000 600" preserveAspectRatio="none"><defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4150"/><stop offset=".12" stop-color="#1c212c"/><stop offset="1" stop-color="#0a0c12"/></linearGradient></defs>
@@ -27,7 +27,12 @@
 <canvas id="mm" aria-label="מפה קטנה"></canvas>
 <div id="cr">© OpenStreetMap · OpenMapTiles · OpenFreeMap · Esri, Maxar, Earthstar Geographics</div></div>
 <div id="msg">טוען את המפה…</div>
-<script>const $=i=>document.getElementById(i);let mt;function say(t,ms){clearTimeout(mt);$('msg').textContent=t;$('msg').hidden=!t;if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)}const SM=matchMedia('(pointer:coarse)').matches;</script>
+<script>const $=i=>document.getElementById(i);let mt;function say(t,ms){clearTimeout(mt);$('msg').textContent=t;$('msg').hidden=!t;if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)}const SM=matchMedia('(pointer:coarse)').matches;
+// if the page was closed by the phone in the middle, the next visit starts lighter and says where it happened
+const SG_={k:'drvlife',get(){try{return JSON.parse(localStorage.getItem(this.k)||'null')}catch(e){return null}},put(o){try{localStorage.setItem(this.k,JSON.stringify(o))}catch(e){}}},OLD=SG_.get()||{},DIED=!!(OLD.st&&Date.now()-OLD.t<72e5);
+let LT=SM?Math.max(2,Math.min(4,(OLD.lt||2)+(DIED?1:0))):0,CODE=DIED?`${OLD.lt||0}-${OLD.st}-${OLD.n||0}`:'';
+const stage=(st,n)=>SG_.put({st,n,lt:LT,t:Date.now()});SG_.put({st:'',lt:LT,t:Date.now()});
+addEventListener('pagehide',()=>SG_.put({st:'',lt:LT,t:Date.now()}));document.addEventListener('visibilitychange',()=>{if(document.hidden)SG_.put({st:'',lt:LT,t:Date.now()});else if(typeof walking!=='undefined'&&walking)stage('back',0)});</script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js" onerror="say('המפה לא נטענה. צריך אינטרנט.')"></script>
 <script>try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true)}catch(e){}</script>
-<script src="mesh.js?15"></script><script src="render.js?15"></script><script src="assets.js?15"></script><script src="real.js?15"></script><script src="life.js?15"></script><script src="menu.js?15"></script><script src="police.js?15"></script><script src="game.js?15"></script><script src="auto.js?15"></script></body></html>
+<script src="mesh.js?16"></script><script src="render.js?16"></script><script src="assets.js?16"></script><script src="real.js?16"></script><script src="life.js?16"></script><script src="menu.js?16"></script><script src="police.js?16"></script><script src="game.js?16"></script><script src="auto.js?16"></script></body></html>

@@ -7,7 +7,7 @@ const CM={'Paint 1 Carmine':0,'Paint 2 Carmine':1,Glass:3,Brakelight:4,Headlight
 const DROP=/Engine|Pedal|Emblem|License|Floormats|SteeringHandle|Axles|DoorR06|DoorL06|InteriorFloor|HoodInterior02|Handle01|WheelFront|WheelRearR|WipersBase|HoodInterior01|RearHatch|InteriorMid|SteeringBase|SteeringCylinder|DashColumn|BrakePad.*Rear/;
 const store=async(k,v)=>{try{const c=await caches.open('israel-drive-1');if(v){await c.put('./'+k,new Response(v));return}const r=await c.match('./'+k);return r&&await r.arrayBuffer()}catch(e){}};
 const CKEY=SM?'car-v3':'car-v5';
-async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:new Buf(4096)},old=await store(CKEY);
+async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:new Buf(4096)},old=await store(CKEY);if(!old&&(LT>2||DIED))throw Error('light: simple car');
  if(old){const h=new Uint32Array(old,0,3),a=new Float32Array(old,12);let o=0;['body','glass','wheel'].forEach((k,i)=>{R[k]={a:a.subarray(o,o+h[i]*15),n:h[i]};o+=h[i]*15});return R}
  const [b,mo]=await Promise.all([fetch(CAR_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),import(SIMP_URL)]),S=mo.MeshoptSimplifier;await S.ready;
  const nj=new DataView(b).getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,nj))),B0=28+nj;
