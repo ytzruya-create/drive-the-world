@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="נוסעים בארץ"><meta name="theme-color" content="#0a0c11">
 <title>נוסעים בארץ</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?17">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?18">
 </head><body>
 <div id="map" dir="ltr"></div>
 <main id="menu">
@@ -35,4 +35,4 @@ const stage=(st,n)=>SG_.put({st,n,lt:LT,t:Date.now()});SG_.put({st:'',lt:LT,t:Da
 addEventListener('pagehide',()=>SG_.put({st:'',lt:LT,t:Date.now()}));document.addEventListener('visibilitychange',()=>{if(document.hidden)SG_.put({st:'',lt:LT,t:Date.now()});else if(typeof walking!=='undefined'&&walking)stage('back',0)});</script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js" onerror="say('המפה לא נטענה. צריך אינטרנט.')"></script>
 <script>try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true)}catch(e){}</script>
-<script src="mesh.js?17"></script><script src="render.js?17"></script><script src="assets.js?17"></script><script src="real.js?17"></script><script src="life.js?17"></script><script src="menu.js?17"></script><script src="police.js?17"></script><script src="game.js?17"></script><script src="auto.js?17"></script></body></html>
+<script src="mesh.js?18"></script><script src="render.js?18"></script><script src="assets.js?18"></script><script src="real.js?18"></script><script src="life.js?18"></script><script src="menu.js?18"></script><script src="police.js?18"></script><script src="game.js?18"></script><script src="auto.js?18"></script></body></html>
