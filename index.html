@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="נוסעים בארץ"><meta name="theme-color" content="#0a0c11">
 <title>נוסעים בארץ</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?13">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css"><link rel="stylesheet" href="style.css?15">
 </head><body>
 <div id="map" dir="ltr"></div>
 <main id="menu">
@@ -23,10 +23,11 @@
 <div id="dash"><b id="kmh">0</b><span>קמ״ש</span><div id="st"></div></div>
 <div class="ped" id="pl"><button data-k="l" aria-label="שמאלה"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M16 5v14L6 12z"/></svg></button><button data-k="r" aria-label="ימינה"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M8 5v14l10-7z"/></svg></button></div>
 <div class="ped" id="pr"><button data-k="b">בלם</button><button data-k="g">גז</button></div>
+<div id="side"><button id="cop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3l2.5-5h11L20 13v3zM9 8V5h6v3M7 16v2M17 16v2M7 12.5h2M15 12.5h2"/></svg><b>מרדף</b></button><button id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6"/></svg><b>צליל</b></button></div><div id="jn" hidden role="group" aria-label="לאן פונים"><button data-j="l" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M19 20v-6a4 4 0 0 0-4-4H5M10 5l-5 5 5 5"/></svg></button><button data-j="s" aria-label="ישר"><svg viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></svg></button><button data-j="r" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M5 20v-6a4 4 0 0 1 4-4h10M14 5l5 5-5 5"/></svg></button></div><button id="act" hidden>לחנות פה</button><div id="pol" role="status" hidden></div><div id="edge" aria-hidden="true"></div>
 <canvas id="mm" aria-label="מפה קטנה"></canvas>
 <div id="cr">© OpenStreetMap · OpenMapTiles · OpenFreeMap · Esri, Maxar, Earthstar Geographics</div></div>
 <div id="msg">טוען את המפה…</div>
 <script>const $=i=>document.getElementById(i);let mt;function say(t,ms){clearTimeout(mt);$('msg').textContent=t;$('msg').hidden=!t;if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)}const SM=matchMedia('(pointer:coarse)').matches;</script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js" onerror="say('המפה לא נטענה. צריך אינטרנט.')"></script>
 <script>try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true)}catch(e){}</script>
-<script src="mesh.js?13"></script><script src="render.js?13"></script><script src="assets.js?13"></script><script src="real.js?13"></script><script src="life.js?13"></script><script src="menu.js?13"></script><script src="game.js?13"></script></body></html>
+<script src="mesh.js?15"></script><script src="render.js?15"></script><script src="assets.js?15"></script><script src="real.js?15"></script><script src="life.js?15"></script><script src="menu.js?15"></script><script src="police.js?15"></script><script src="game.js?15"></script><script src="auto.js?15"></script></body></html>
