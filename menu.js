@@ -14,7 +14,7 @@ let ready=false,src=null,walking=false,night=false,tod=1,rain=false,free=false,p
 let turboOff=0;const hills=()=>{};
 const save=()=>{try{localStorage.setItem('drv',JSON.stringify({tod,rain,pc,reg,town}))}catch(e){}};
 try{const o=JSON.parse(localStorage.getItem('drv')||'null');if(o){tod=o.tod|0;rain=!!o.rain;pc=o.pc%PAINT.length||0;reg=REG[o.reg]?o.reg:3;town=o.town&&isFinite(o.town.x)?o.town:null}}catch(e){}
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[REG[reg][1],REG[reg][2]],zoom:REG[reg][3],pitch:38,maxBounds:[[32.6,28.6],[37.6,34.2]],minZoom:6.4,maxPitch:60,maxZoom:18,pixelRatio:Math.min(devicePixelRatio||1,2),maxTileCacheSize:SM?60:null,attributionControl:false});
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[REG[reg][1],REG[reg][2]],zoom:REG[reg][3],pitch:38,maxBounds:[[32.6,28.6],[37.6,34.2]],minZoom:6.4,maxPitch:60,maxZoom:18,pixelRatio:Math.min(devicePixelRatio||1,SM?1.5:2),maxTileCacheSize:SM?10:null,attributionControl:false});
 map.on('error',()=>{if(!ready)say('המפה לא נטענה. בדוק את האינטרנט ורענן.')});
 map.on('style.load',()=>{const L=map.getStyle().layers;src=(L.find(l=>l['source-layer']==='building')||L.find(l=>l['source-layer']==='transportation')||{}).source;
  for(const l of L)if(l.type!=='background')map.setLayoutProperty(l.id,'visibility','none');else map.setPaintProperty(l.id,'background-color','#0a0c11');
@@ -44,3 +44,5 @@ async function web(q,sg){const d=await(await fetch(`https://photon.komoot.io/api
 $('q').oninput=()=>{const q=$('q').value.trim();clearTimeout(tm);if(ac)ac.abort();if(!q)return shut();const k=nz(q),mine=ALL.filter(c=>nz(c.n).includes(k));show(mine);if(q.length<2)return;tm=setTimeout(async()=>{const a=ac=new AbortController();try{const w=await web(q,a.signal);if(!a.signal.aborted)show([...mine.slice(0,3),...w.filter(g=>!mine.some(m=>nz(m.n)===nz(g.n)))])}catch(_){}},300)};
 $('q').onkeydown=e=>{if(e.key==='Escape'){shut();$('f').hidden=true}else if(G.length&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+G.length)%G.length;mark()}};
 $('f').onsubmit=async e=>{e.preventDefault();if(G[Math.max(0,sel)])return pick(G[Math.max(0,sel)]);const q=$('q').value.trim();if(!q)return;say('מחפש…');try{const w=await web(q);say('');w[0]?pick(w[0]):say('לא מצאתי בארץ. נסה שם אחר.',3000)}catch(_){say('החיפוש לא עובד כרגע. אפשר לבחור במפה.',3500)}};
+
+if(CODE){$('lite').hidden=false;$('lite').textContent='בפעם הקודמת המשחק נסגר באמצע, אז הפעלתי גרסה קלה יותר. קוד: '+CODE}
