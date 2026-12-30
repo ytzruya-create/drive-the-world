@@ -23,3 +23,5 @@ button,input{font:inherit;color:inherit;border:0;border-radius:10px;min-height:4
 @media(max-width:600px) and (orientation:portrait){#dash{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 62px);left:auto;right:14px;transform:none;text-align:right}#dash b{font-size:40px}}
 @media(max-height:500px){header{padding-bottom:0}h1{font-size:20px}#sheet{max-width:430px}#where_ small{display:none}#tn{font-size:23px}#ops{margin:6px 0}#ops button{min-height:46px;padding:4px 10px}#go{min-height:46px}#cr0{display:none}#dash b{font-size:34px}#menu{background:linear-gradient(#0a0c11 0,#0a0c1100 130px,#0a0c1100 45%,#0a0c11d9 100%)}}
 [hidden]{display:none!important}
+
+#mm{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 62px);width:112px;height:112px;border-radius:18px;border:2px solid #ffffffb0;cursor:pointer;box-shadow:0 2px 12px #0007}#mm.big{width:250px;height:250px}@media(max-height:500px){#mm{top:max(8px,env(safe-area-inset-top))}}
