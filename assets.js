@@ -6,7 +6,7 @@ const CK=[[[1,1,1],5],[[.17,.175,.19],28],[[.10,.10,.11],0],[[.1,.1,.1],27],[[.9
 const CM={'Paint 1 Carmine':0,'Paint 2 Carmine':1,Glass:3,Brakelight:4,Headlight:5,Signallight:6,Mirror:7,Rim2:7,Rim1:1,Hardware:7,Disc:10,Brake:12,Tireside:11,Tiretread:11,Mechanical:2,'Interior 1':8,'Interior 2':8,'Interior 3 Carmine':9,Dashboard:8,Floormat:2,'Panel Sides':8};
 const DROP=/Engine|Pedal|Emblem|License|Floormats|SteeringHandle|Axles|DoorR06|DoorL06|InteriorFloor|HoodInterior02|Handle01|WheelFront|WheelRearR|WipersBase|HoodInterior01|RearHatch|InteriorMid|SteeringBase|SteeringCylinder|DashColumn|BrakePad.*Rear/;
 const store=async(k,v)=>{try{const c=await caches.open('israel-drive-1');if(v){await c.put('./'+k,new Response(v));return}const r=await c.match('./'+k);return r&&await r.arrayBuffer()}catch(e){}};
-async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:new Buf(4096)},old=await store('car-v2');
+async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:new Buf(4096)},old=await store('car-v3');
  if(old){const h=new Uint32Array(old,0,3),a=new Float32Array(old,12);let o=0;['body','glass','wheel'].forEach((k,i)=>{R[k]={a:a.subarray(o,o+h[i]*15),n:h[i]};o+=h[i]*15});return R}
  const [b,mo]=await Promise.all([fetch(CAR_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),import(SIMP_URL)]),S=mo.MeshoptSimplifier;await S.ready;
  const nj=new DataView(b).getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,nj))),B0=28+nj;
@@ -15,13 +15,13 @@ async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:n
  let t0=performance.now();const walk=async(i,pm)=>{const n=j.nodes[i],M=mul(pm,trs(n)),nm=n.name||'';let use=n.mesh!==undefined&&!DROP.test(nm),W=/^WheelRearL/.test(nm);if(use&&!nm){if(Math.abs(M[14]+1.31)<.02&&M[12]>0)W=true;else use=false}
   if(use)for(const p of j.meshes[n.mesh].primitives){const mt=CM[j.materials[p.material].name]??2,P=acc(p.attributes.POSITION),Nn=acc(p.attributes.NORMAL),nv=P.length/3,ix=p.indices!==undefined?new Uint32Array(acc(p.indices)):new Uint32Array(nv).map((_,k)=>k),V=new Float32Array(nv*3),Q=new Float32Array(nv*3);
    for(let k=0;k<nv;k++){const a=P[k*3],c=P[k*3+1],d=P[k*3+2];let x=M[0]*a+M[4]*c+M[8]*d+M[12],y=M[1]*a+M[5]*c+M[9]*d+M[13],z=M[2]*a+M[6]*c+M[10]*d+M[14];if(W){x-=.98;y-=.38;z+=1.31}V[k*3]=z;V[k*3+1]=x;V[k*3+2]=y;const e=Nn[k*3],f=Nn[k*3+1],g=Nn[k*3+2],q=nrm([M[2]*e+M[6]*f+M[10]*g,M[0]*e+M[4]*f+M[8]*g,M[1]*e+M[5]*f+M[9]*g]);Q.set(q,k*3)}
-   const T=ix.length/3,r=/Wipers/.test(nm)?.012:/Interior/.test(nm)?(T>1500?.09:.25):mt===3?.12:mt===12?.05:/Rim/.test(nm)?.26:T>8000?.22:T>2000?.30:.5,[I]=S.simplifyWithAttributes(ix,V,3,Q,3,[.35,.35,.35],null,Math.max(12,Math.floor(T*r)*3),mt===0?.006:.02,[]),[k_,m]=CK[mt],o=W?R.wheel:mt===3?R.glass:R.body,s=1/1.08;
+   const T=ix.length/3,r=/Wipers/.test(nm)?.012:/Interior/.test(nm)?(T>1500?.09:.25):mt===3?.12:mt===12?.05:/Rim/.test(nm)?.26:T>8000?.22:T>2000?.30:.5,[I]=S.simplifyWithAttributes(ix,V,3,Q,3,[.35,.35,.35],null,Math.max(12,Math.floor(T*r)*3),mt===0?.006:.02,['LockBorder']),[k_,m]=CK[mt],o=W?R.wheel:mt===3?R.glass:R.body,s=1/1.08;
    for(const k of I){const x=V[k*3]*s,y=V[k*3+1]*s,h=V[k*3+2]*s;o.v(x,y,h,[Q[k*3],Q[k*3+1],Q[k*3+2]],k_,x+y*.37,h+y*.61,0,0,0,m)}
    if(performance.now()-t0>14){await new Promise(r=>setTimeout(r));t0=performance.now()}}
   for(const c of n.children||[])await walk(c,M)};
  for(const i of j.scenes[j.scene||0].nodes)await walk(i,I4);
  R.body.q([-1.838,.21,.278],[-1.838,-.21,.278],[-1.838,-.21,.373],[-1.838,.21,.373],[-1,0,0],[1,1,1],[[0,1/32],[.5,1/32],[.5,0],[0,0]],[0,0,0,20]);
- const L=['body','glass','wheel'].map(k=>R[k]),out=new ArrayBuffer(12+L.reduce((a,q)=>a+q.n*60,0));new Uint32Array(out,0,3).set(L.map(q=>q.n));let o=0;const F=new Float32Array(out,12);for(const q of L){F.set(q.a.subarray(0,q.n*15),o);o+=q.n*15}store('car-v2',out);return R}
+ const L=['body','glass','wheel'].map(k=>R[k]),out=new ArrayBuffer(12+L.reduce((a,q)=>a+q.n*60,0));new Uint32Array(out,0,3).set(L.map(q=>q.n));let o=0;const F=new Float32Array(out,12);for(const q of L){F.set(q.a.subarray(0,q.n*15),o);o+=q.n*15}store('car-v3',out);return R}
 // cloud cover and cloud brightness taken from the photograph; the colours are graded on the graphics chip
 async function skies(){let d=await store('sky-v2');const W=1024,H=244;if(!d){
   const b=new Uint8Array(await fetch(SKY_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}));let o=0;const line=()=>{let s='';while(b[o]!==10)s+=String.fromCharCode(b[o++]);o++;return s};while(line()!=='');line();
