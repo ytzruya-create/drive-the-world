@@ -1,0 +1,51 @@
+// ---------- public models and photographs, fetched from their original homes ----------
+// Car: "Car Concept", (c) 2024 Darmstadt Graphics Group GmbH (Eric Chadwick), CC BY 4.0; simplified here, logos left out
+// Sky: "Blouberg Sunrise 2", Poly Haven, CC0; graded here for day and golden hour
+const CAR_URL='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb',SKY_URL='https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/textures/equirectangular/blouberg_sunrise_2_1k.hdr',SIMP_URL='https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js';
+const CK=[[[1,1,1],5],[[.17,.175,.19],28],[[.10,.10,.11],0],[[.1,.1,.1],27],[[.92,.05,.03],14],[[.95,.97,1],15],[[.85,.42,.05],0],[[.86,.87,.89],13],[[.16,.16,.17],0],[[.42,.13,.08],0],[[.62,.62,.64],13],[[.13,.13,.135],0],[[.75,.05,.04],28]];
+const CM={'Paint 1 Carmine':0,'Paint 2 Carmine':1,Glass:3,Brakelight:4,Headlight:5,Signallight:6,Mirror:7,Rim2:7,Rim1:1,Hardware:7,Disc:10,Brake:12,Tireside:11,Tiretread:11,Mechanical:2,'Interior 1':8,'Interior 2':8,'Interior 3 Carmine':9,Dashboard:8,Floormat:2,'Panel Sides':8};
+const DROP=/Engine|Pedal|Emblem|License|Floormats|SteeringHandle|Axles|DoorR06|DoorL06|InteriorFloor|HoodInterior02|Handle01|WheelFront|WheelRearR|WipersBase|HoodInterior01|RearHatch|InteriorMid|SteeringBase|SteeringCylinder|DashColumn|BrakePad.*Rear/;
+const store=async(k,v)=>{try{const c=await caches.open('israel-drive-1');if(v){await c.put('./'+k,new Response(v));return}const r=await c.match('./'+k);return r&&await r.arrayBuffer()}catch(e){}};
+async function realCar(){const R={body:new Buf(4096),glass:new Buf(1024),wheel:new Buf(4096)},old=await store('car-v2');
+ if(old){const h=new Uint32Array(old,0,3),a=new Float32Array(old,12);let o=0;['body','glass','wheel'].forEach((k,i)=>{R[k]={a:a.subarray(o,o+h[i]*15),n:h[i]};o+=h[i]*15});return R}
+ const [b,mo]=await Promise.all([fetch(CAR_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),import(SIMP_URL)]),S=mo.MeshoptSimplifier;await S.ready;
+ const nj=new DataView(b).getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,nj))),B0=28+nj;
+ const acc=(i)=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],T={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType],z=T.BYTES_PER_ELEMENT,st=v.byteStride||n*z,s=B0+(v.byteOffset||0)+(a.byteOffset||0);if(st===n*z)return new T(b.slice(s,s+a.count*st));const o=new T(a.count*n);for(let k=0;k<a.count;k++)o.set(new T(b.slice(s+k*st,s+k*st+n*z)),k*n);return o};
+ const trs=n=>{if(n.matrix)return new Float32Array(n.matrix);const [x,y,z,w]=n.rotation||[0,0,0,1],[a,c,d]=n.scale||[1,1,1],t=n.translation||[0,0,0];return new Float32Array([(1-2*(y*y+z*z))*a,2*(x*y+z*w)*a,2*(x*z-y*w)*a,0,2*(x*y-z*w)*c,(1-2*(x*x+z*z))*c,2*(y*z+x*w)*c,0,2*(x*z+y*w)*d,2*(y*z-x*w)*d,(1-2*(x*x+y*y))*d,0,...t,1])};
+ let t0=performance.now();const walk=async(i,pm)=>{const n=j.nodes[i],M=mul(pm,trs(n)),nm=n.name||'';let use=n.mesh!==undefined&&!DROP.test(nm),W=/^WheelRearL/.test(nm);if(use&&!nm){if(Math.abs(M[14]+1.31)<.02&&M[12]>0)W=true;else use=false}
+  if(use)for(const p of j.meshes[n.mesh].primitives){const mt=CM[j.materials[p.material].name]??2,P=acc(p.attributes.POSITION),Nn=acc(p.attributes.NORMAL),nv=P.length/3,ix=p.indices!==undefined?new Uint32Array(acc(p.indices)):new Uint32Array(nv).map((_,k)=>k),V=new Float32Array(nv*3),Q=new Float32Array(nv*3);
+   for(let k=0;k<nv;k++){const a=P[k*3],c=P[k*3+1],d=P[k*3+2];let x=M[0]*a+M[4]*c+M[8]*d+M[12],y=M[1]*a+M[5]*c+M[9]*d+M[13],z=M[2]*a+M[6]*c+M[10]*d+M[14];if(W){x-=.98;y-=.38;z+=1.31}V[k*3]=z;V[k*3+1]=x;V[k*3+2]=y;const e=Nn[k*3],f=Nn[k*3+1],g=Nn[k*3+2],q=nrm([M[2]*e+M[6]*f+M[10]*g,M[0]*e+M[4]*f+M[8]*g,M[1]*e+M[5]*f+M[9]*g]);Q.set(q,k*3)}
+   const T=ix.length/3,r=/Wipers/.test(nm)?.012:/Interior/.test(nm)?(T>1500?.09:.25):mt===3?.12:mt===12?.05:/Rim/.test(nm)?.26:T>8000?.22:T>2000?.30:.5,[I]=S.simplifyWithAttributes(ix,V,3,Q,3,[.35,.35,.35],null,Math.max(12,Math.floor(T*r)*3),mt===0?.006:.02,[]),[k_,m]=CK[mt],o=W?R.wheel:mt===3?R.glass:R.body,s=1/1.08;
+   for(const k of I){const x=V[k*3]*s,y=V[k*3+1]*s,h=V[k*3+2]*s;o.v(x,y,h,[Q[k*3],Q[k*3+1],Q[k*3+2]],k_,x+y*.37,h+y*.61,0,0,0,m)}
+   if(performance.now()-t0>14){await new Promise(r=>setTimeout(r));t0=performance.now()}}
+  for(const c of n.children||[])await walk(c,M)};
+ for(const i of j.scenes[j.scene||0].nodes)await walk(i,I4);
+ R.body.q([-1.838,.21,.278],[-1.838,-.21,.278],[-1.838,-.21,.373],[-1.838,.21,.373],[-1,0,0],[1,1,1],[[0,1/32],[.5,1/32],[.5,0],[0,0]],[0,0,0,20]);
+ const L=['body','glass','wheel'].map(k=>R[k]),out=new ArrayBuffer(12+L.reduce((a,q)=>a+q.n*60,0));new Uint32Array(out,0,3).set(L.map(q=>q.n));let o=0;const F=new Float32Array(out,12);for(const q of L){F.set(q.a.subarray(0,q.n*15),o);o+=q.n*15}store('car-v2',out);return R}
+// cloud cover and cloud brightness taken from the photograph; the colours are graded on the graphics chip
+async function skies(){let d=await store('sky-v2');const W=1024,H=244;if(!d){
+  const b=new Uint8Array(await fetch(SKY_URL).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}));let o=0;const line=()=>{let s='';while(b[o]!==10)s+=String.fromCharCode(b[o++]);o++;return s};while(line()!=='');line();
+  const L=new Float32Array(W*H),R=new Float32Array(W*H),row=new Uint8Array(W*4);for(let y=0;y<H;y++){o+=4;for(let c=0;c<4;c++)for(let x=0;x<W;){let n=b[o++];if(n>128){n-=128;const v=b[o++];while(n--)row[c*W+x++]=v}else while(n--)row[c*W+x++]=b[o++]}for(let x=0;x<W;x++){const e=2**(row[3*W+x]-136),r=row[x]*e,g=row[W+x]*e,u=row[2*W+x]*e;L[y*W+x]=.21*r+.72*g+.07*u;R[y*W+x]=r/Math.max(u,1e-3)}}
+  // buildings on the skyline of the photo are covered by a mirrored piece of neighbouring sky
+  const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},patch=A=>{for(const [x0,x1,y0,s] of[[170,300,172,350],[805,1000,186,540]]){const C=A.slice();for(let y=y0-20;y<H;y++)for(let x=x0-20;x<x1+20;x++){const k=sm(x0-20,x0+4,x)*(1-sm(x1-4,x1+20,x))*sm(y0-20,y0+4,y);A[y*W+(x+W)%W]=C[y*W+(x+W)%W]*(1-k)+C[y*W+s+x1+20-x]*k}}};patch(L);patch(R);
+  const blur=(A,r)=>{let a=A;for(let k=0;k<3;k++){const t=new Float32Array(W*H);for(let y=0;y<H;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[y*W+(x+W)%W];for(let x=0;x<W;x++){t[y*W+x]=s/(2*r+1);s+=a[y*W+(x+r+1)%W]-a[y*W+(x-r+W)%W]}}const q=new Float32Array(W*H),c=y=>Math.max(0,Math.min(H-1,y));for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[c(y)*W+x];for(let y=0;y<H;y++){q[y*W+x]=s/(2*r+1);s+=t[c(y+r+1)*W+x]-t[c(y-r)*W+x]}}a=q}return a},M=blur(L,22);
+  d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,q=L[i]/M[i],side=1-sm(180,215,x)*(1-sm(960,990,x)),f=Math.min(1,Math.max(0,((side*224+(1-side)*241)-y)/19));d[i*4]=255*Math.max(0,Math.min(1,(R[i]-.62)/.38))*Math.max(0,Math.min(1,(q-.80)/.5))*f;d[i*4+1]=255*Math.max(0,Math.min(1,q/2));d[i*4+3]=255}store('sky-v2',d.buffer)}else d=new Uint8Array(d);
+ const g=gl,tex=(w,h,px,mip)=>{const t=g.createTexture();g.activeTexture(g.TEXTURE10);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,px);for(const [a,b] of[[g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.REPEAT],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,b);return t};
+ const src=tex(W,H,d),p=EN.ps_,f=g.createFramebuffer(),out={};for(const k of'dg'){const t=tex(2048,512,null,1);g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.viewport(0,0,2048,512);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.STENCIL_TEST);g.useProgram(p.p);g.uniform1i(p.u.s,12);g.activeTexture(g.TEXTURE12);g.bindTexture(g.TEXTURE_2D,src);g.uniform1f(p.u.gh,k==='g'?1:0);g.bindVertexArray(EN.full.vao);g.drawArrays(g.TRIANGLES,0,6);g.bindVertexArray(null);g.activeTexture(g.TEXTURE10);g.bindTexture(g.TEXTURE_2D,t);g.generateMipmap(g.TEXTURE_2D);out[k]=t}
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.deleteFramebuffer(f);g.deleteTexture(src);EN.skx=out}
+const PS_=`#version 300 es
+precision highp float;in vec2 t;out vec4 o;uniform sampler2D s;uniform float gh;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p,float w){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=vec2(mod(i.x,w),i.y),b=vec2(mod(i.x+1.,w),i.y);return mix(mix(h(a),h(b),f.x),mix(h(a+vec2(0,1)),h(b+vec2(0,1)),f.x),f.y);}
+vec2 cub(vec2 u){vec2 z=vec2(1024.,244.),p=u*z-.5,f=fract(p),i=floor(p),r=vec2(0.);vec2 w0=f*f*f,w=(1.-f);vec2 a=w*w*w/6.,b=(4.-6.*f*f+3.*w0)/6.,c=(1.+3.*f+3.*f*f-3.*w0)/6.,d=w0/6.,g0=a+b,g1=c+d,h0=(b/g0)-.5+i,h1=(d/g1)+1.5+i;
+return g0.y*(g0.x*texture(s,vec2(h0.x,h0.y)/z).rg+g1.x*texture(s,vec2(h1.x,h0.y)/z).rg)+g1.y*(g0.x*texture(s,vec2(h0.x,h1.y)/z).rg+g1.x*texture(s,vec2(h1.x,h1.y)/z).rg);}
+vec3 L(vec3 c){return pow(c/255.,vec3(2.2));}
+vec3 gr(float e,vec3 a,float x1,vec3 b,float x2,vec3 c,float x3,vec3 d,vec3 f){return e<x1?mix(a,b,e/x1):e<x2?mix(b,c,(e-x1)/(x2-x1)):e<x3?mix(c,d,(e-x2)/(x3-x2)):mix(d,f,(e-x3)/(1.-x3));}
+void main(){float el=1.-t.y,az=t.x*360.;vec2 q=cub(t);float w=24.,a=1.,z=0.;for(int i=0;i<6;i++){z+=a*(n(t*vec2(w,w*.5)+float(i)*3.,w)-.5);w*=2.;a*=.62;}
+float c=pow(clamp(q.x*(1.+z*1.1),0.,1.),.8),sh=clamp(q.y*2.,.55,1.6);float dz=abs(mod(az-20.+180.,360.)-180.)/75.,dl=max(el*90.-6.,0.)/30.,glw=exp(-dz*dz-dl*dl);
+vec3 day=gr(el,L(vec3(188,216,238)),.06,L(vec3(151,196,234)),.2,L(vec3(106,169,228)),.5,L(vec3(67,138,216)),L(vec3(43,105,189)));
+vec3 D=day*(1.-c*.9)+vec3(.96,.985,1.).bgr*clamp(.72+.55*(sh-.7),.55,1.25)*c*.9+glw*vec3(.18,.26,.30).bgr;
+vec3 sn=el<.30?gr(el/.30,L(vec3(247,178,124)),.2,L(vec3(242,171,134)),.5,L(vec3(216,163,166)),.999,L(vec3(159,159,200)),L(vec3(159,159,200))):el<.6?mix(L(vec3(159,159,200)),L(vec3(111,147,208)),(el-.3)/.3):mix(L(vec3(111,147,208)),L(vec3(68,112,184)),(el-.6)/.4);
+float k=clamp((sh-.72)*2.,0.,1.);vec3 cl=mix(vec3(.42,.36,.44),vec3(1.,.66,.45)*clamp(.55+.75*(sh-.75),.35,1.25),k);
+vec3 G=sn*(1.-c*.85)+cl*c*.85+glw*vec3(.62,.34,.15);
+o=vec4(pow(clamp(mix(D,G,gh)/1.35,0.,1.),vec3(1./2.2))+(h(t*777.)-.5)/255.,1.);}`;
