@@ -19,6 +19,6 @@ let YT=0,JOB=null,AGAIN=0,LATE=[];const HAS=[HA,new Float32Array(HN*HN)];
 const gst=()=>[O,SG,WL,GR,BP,IS,PV,HA,PX,NMS,PKB,NSG],sst=a=>{[O,SG,WL,GR,BP,IS,PV,HA,PX,NMS,PKB,NSG]=a};
 const late=f=>LATE.push(f),commit=()=>{const L=LATE;LATE=[];for(const f of L)f()};
 function build(){JOB=null;LATE=[];const g=buildG();YT=1e15;let r;do r=g.next();while(!r.done);return r.value}
-function rebuild(){if(JOB){AGAIN=1;return}LATE=[];JOB={g:buildG(),s:gst()}}
+function rebuild(k){if(JOB){if(k)AGAIN=1;return}LATE=[];JOB={g:buildG(),s:gst()}}
 function slice(ms){if(!JOB)return;const J=JOB,live=gst();sst(J.s);const end=performance.now()+ms;let r;try{do{YT=performance.now()+3;r=J.g.next()}while(!r.done&&performance.now()<end)}catch(e){console.warn('build',e);sst(live);JOB=null;LATE=[];return}
  if(r.done){JOB=null;if(!r.value){sst(live);return}if(AGAIN){AGAIN=0;setTimeout(()=>{if(free)rebuild()},1500)}}else{J.s=gst();sst(live)}}
