@@ -9,11 +9,11 @@ const REG=[
 ['שפלה וחוף',34.70,31.78,9.7,[['אשדוד',34.65,31.804],['אשקלון',34.5715,31.6688],['רחובות',34.8113,31.8928],['יבנה',34.739,31.878],['קריית גת',34.7642,31.61]]],
 ['נגב',34.95,30.98,8.6,[['באר שבע',34.7913,31.2518],['דימונה',35.033,31.07],['ערד',35.2128,31.2588],['מצפה רמון',34.801,30.61],['שדרות',34.595,31.525]]],
 ['אילת והערבה',35.02,29.76,9.3,[['אילת',34.9482,29.5569],['באר אורה',34.984,29.712],['יטבתה',35.06,29.895]]]];
-const PAINT=[['אדום','#a30f18'],['כחול','#123f8c'],['לבן','#eceef0'],['שחור','#15171b'],['ירוק','#0f5a3c'],['כתום','#d9560b']],TOD=['יום','שקיעה','לילה'];
-let ready=false,src=null,walking=false,night=false,tod=1,rain=false,free=false,pos=null,town=null,reg=3,pc=0,paintc=[.6,.05,.08],hill=false,MK=[];
+const PAINT=[['אדום','#a30f18'],['כחול','#123f8c'],['לבן','#eceef0'],['שחור','#15171b'],['ירוק','#0f5a3c'],['כתום','#d9560b']],TOD=['יום','שקיעה','לילה','שעון חי'];
+let ready=false,src=null,walking=false,night=false,tod=3,rain=false,free=false,pos=null,town=null,reg=3,pc=0,paintc=[.6,.05,.08],hill=false,MK=[];
 let turboOff=0;const hills=()=>{};
-const save=()=>{try{localStorage.setItem('drv',JSON.stringify({tod,rain,pc,reg,town}))}catch(e){}};
-try{const o=JSON.parse(localStorage.getItem('drv')||'null');if(o){tod=o.tod|0;rain=!!o.rain;pc=o.pc%PAINT.length||0;reg=REG[o.reg]?o.reg:3;town=o.town&&isFinite(o.town.x)?o.town:null}}catch(e){}
+const save=()=>{try{localStorage.setItem('drv',JSON.stringify({dy:1,tod,rain,pc,reg,town}))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('drv')||'null');if(o){tod=o.dy?o.tod&3:3;rain=!!o.rain;pc=o.pc%PAINT.length||0;reg=REG[o.reg]?o.reg:3;town=o.town&&isFinite(o.town.x)?o.town:null}}catch(e){}
 const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[REG[reg][1],REG[reg][2]],zoom:REG[reg][3],pitch:38,maxBounds:[[32.6,28.6],[37.6,34.2]],minZoom:6.4,maxPitch:60,maxZoom:18,pixelRatio:Math.min(devicePixelRatio||1,SM?1.5:2),maxTileCacheSize:SM?10:null,attributionControl:false});
 map.on('error',()=>{if(!ready)say('המפה לא נטענה. בדוק את האינטרנט ורענן.')});
 map.on('style.load',()=>{const L=map.getStyle().layers;src=(L.find(l=>l['source-layer']==='building')||L.find(l=>l['source-layer']==='transportation')||{}).source;
@@ -31,8 +31,8 @@ function region(i,now){reg=i;const [n,x,y,z,T]=REG[i];[...$('regs').children].fo
 let xm=null;function pickTown(t){town=t;$('tn').textContent=t.n;$('tr').textContent=REG[reg][0];let f=false;for(const m of MK){const e=m.getElement(),on=e.textContent===t.n;e.classList.toggle('on',on);f=f||on}if(xm){xm.remove();xm=null}if(!f){const d=document.createElement('div');d.className='tw on';d.textContent=t.n;xm=new maplibregl.Marker({element:d,anchor:'right'}).setLngLat([t.x,t.y]).addTo(map)}save()}
 map.on('click',e=>{if(!walking&&ready&&map.getZoom()>9.5)pickTown({n:'הנקודה שלי',x:e.lngLat.lng,y:e.lngLat.lat})});
 for(const [i,g] of REG.entries()){const b=document.createElement('button');b.textContent=g[0];b.setAttribute('role','tab');b.onclick=()=>ready&&region(i);$('regs').append(b)}
-function opts(){night=tod===2;paintc=[1,3,5].map(i=>parseInt(PAINT[pc][1].slice(i,i+2),16)/255);for(const b of document.querySelectorAll('[data-o=tod]'))b.lastElementChild.textContent=TOD[tod];for(const b of document.querySelectorAll('[data-o=rain]'))b.lastElementChild.textContent=rain?'גשם':'יבש';for(const b of document.querySelectorAll('[data-o=pc]')){b.lastElementChild.textContent=PAINT[pc][0];b.style.setProperty('--c',PAINT[pc][1])}save()}
-for(const b of document.querySelectorAll('[data-o]'))b.onclick=()=>{const o=b.dataset.o;if(o==='tod')tod=(tod+1)%3;else if(o==='rain')rain=!rain;else pc=(pc+1)%PAINT.length;opts()};opts();
+function opts(){if(tod!==3)night=tod===2;LI.tx=0;paintc=[1,3,5].map(i=>parseInt(PAINT[pc][1].slice(i,i+2),16)/255);for(const b of document.querySelectorAll('[data-o=tod]'))b.lastElementChild.textContent=TOD[tod];for(const b of document.querySelectorAll('[data-o=rain]'))b.lastElementChild.textContent=rain?'גשם':'יבש';for(const b of document.querySelectorAll('[data-o=pc]')){b.lastElementChild.textContent=PAINT[pc][0];b.style.setProperty('--c',PAINT[pc][1])}save()}
+for(const b of document.querySelectorAll('[data-o]'))b.onclick=()=>{const o=b.dataset.o;if(o==='tod')tod=(tod+1)%4;else if(o==='rain')rain=!rain;else pc=(pc+1)%PAINT.length;opts()};opts();
 // search, Israel only
 let G=[],sel=-1,tm=0,ac=null;const BB='34.2,29.4,35.95,33.4',ALL=REG.flatMap((g,i)=>g[4].map(([n,x,y])=>({n,w:g[0],x,y,i}))),nz=t=>t.toLowerCase().replace(/['׳’"״\-]/g,'').trim();
 $('sb').onclick=()=>{const h=!$('f').hidden;$('f').hidden=h;if(!h)$('q').focus()};
